@@ -1,0 +1,23 @@
+[project]
+name = "dcc-unstoppable-tracker"
+version = "0.1.0"
+description = "Progressive Web App and FastAPI server for tracking Dungeon Crawler Carl: Unstoppable campaigns."
+readme = "README.md"
+license = "AGPL-3.0-only"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "sqlalchemy>=2.0.36",
+    "pydantic>=2.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "httpx>=0.28.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]

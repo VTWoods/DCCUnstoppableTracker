@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Theme Tokens: DCC System AI (Dark) & Printable Paper Sheet (Light)
+   ============================================================================ */
+
+:root,
+[data-theme="system"] {
+  --bg-app: #080a0f;
+  --bg-app-glow: radial-gradient(
+      900px 420px at 50% -80px,
+      rgba(220, 38, 38, 0.14),
+      transparent 70%
+    ),
+    radial-gradient(
+      700px 360px at 90% 10%,
+      rgba(245, 158, 11, 0.08),
+      transparent 70%
+    );
+  --bg-header: rgba(11, 14, 22, 0.9);
+  --bg-surface: #111622;
+  --bg-surface-alt: #161d2d;
+  --bg-surface-hover: #1c2538;
+  --bg-input: #0c1019;
+  --bg-sheet: #101521;
+  --bg-sheet-band: linear-gradient(90deg, #251319 0%, #1c1e2c 55%, #181c28 100%);
+  --bg-sheet-band-text: #f8fafc;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-placeholder: #556277;
+
+  --border-subtle: #232c40;
+  --border-strong: #384664;
+  --border-sheet-outer: #dc2626;
+  --border-sheet-inner: #334155;
+  --border-grid: #2b364d;
+
+  --accent-crimson: #ef4444;
+  --accent-crimson-soft: rgba(239, 68, 68, 0.14);
+  --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.15);
+  --accent-cyan: #22d3ee;
+  --accent-cyan-soft: rgba(34, 211, 238, 0.13);
+  --accent-emerald: #34d399;
+  --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+
+  --circle-stroke: #e2e8f0;
+  --circle-fill: #ef4444;
+  --shadow-sheet: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(239, 68, 68, 0.14);
+}
+
+[data-theme="paper"] {
+  --bg-app: #eceae3;
+  --bg-app-glow: none;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f5f3ed;
+  --bg-surface-hover: #eae6dc;
+  --bg-input: #ffffff;
+  --bg-sheet: #ffffff;
+  --bg-sheet-band: linear-gradient(90deg, #1b1b1e 0%, #37373c 55%, #232327 100%);
+  --bg-sheet-band-text: #ffffff;
+
+  --text-primary: #141416;
+  --text-secondary: #43434a;
+  --text-muted: #6b6b76;
+  --text-placeholder: #8a8a96;
+
+  --border-subtle: #d6d3cb;
+  --border-strong: #222226;
+  --border-sheet-outer: #1a1a1e;
+  --border-sheet-inner: #52525b;
+  --border-grid: #27272a;
+
+  --accent-crimson: #b91c1c;
+  --accent-crimson-soft: rgba(185, 28, 28, 0.08);
+  --accent-amber: #b45309;
+  --accent-amber-soft: rgba(180, 83, 9, 0.1);
+  --accent-cyan: #0e7490;
+  --accent-cyan-soft: rgba(14, 116, 144, 0.09);
+  --accent-emerald: #047857;
+  --accent-emerald-soft: rgba(4, 120, 87, 0.09);
+
+  --circle-stroke: #18181b;
+  --circle-fill: #18181b;
+  --shadow-sheet: 0 12px 32px rgba(20, 20, 22, 0.12), 0 1px 3px rgba(20, 20, 22, 0.08);
+}
+
+html,
+body {
+  background-color: var(--bg-app);
+  background-image: var(--bg-app-glow);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  min-height: 100vh;
+}
+
+.font-sheet-title {
+  font-family:
+    "Arial Narrow",
+    "Helvetica Neue",
+    Impact,
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle grid sheen on System AI dark background */
+[data-theme="system"] .system-grid-bg {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Sheet frame chamfer styling matching the physical campaign sheets */
+.dcc-sheet-card {
+  background-color: var(--bg-sheet);
+  box-shadow: var(--shadow-sheet);
+  border: 2px solid var(--border-sheet-outer);
+  position: relative;
+}
+
+.dcc-sheet-band {
+  background: var(--bg-sheet-band);
+  color: var(--bg-sheet-band-text);
+}
+
+.dcc-grid-border {
+  border-color: var(--border-grid);
+}
+
+.dcc-input {
+  background-color: transparent;
+  color: var(--text-primary);
+  outline: none;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.dcc-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.dcc-input:focus {
+  background-color: var(--accent-cyan-soft);
+  box-shadow: inset 0 0 0 1.5px var(--accent-cyan);
+}
+
+[data-theme="paper"] .dcc-input:focus {
+  background-color: rgba(14, 116, 144, 0.06);
+}
+
+/* Remove default spin buttons on small number cells */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* ============================================================================
+   Print Stylesheet — Forces clean black-and-white physical campaign sheet
+   ============================================================================ */
+@media print {
+  :root,
+  [data-theme="system"],
+  [data-theme="paper"] {
+    --bg-app: #ffffff !important;
+    --bg-app-glow: none !important;
+    --bg-surface: #ffffff !important;
+    --bg-surface-alt: #f8f8f8 !important;
+    --bg-input: #ffffff !important;
+    --bg-sheet: #ffffff !important;
+    --bg-sheet-band: #222222 !important;
+    --bg-sheet-band-text: #ffffff !important;
+    --text-primary: #000000 !important;
+    --text-secondary: #222222 !important;
+    --text-muted: #444444 !important;
+    --text-placeholder: #777777 !important;
+    --border-subtle: #999999 !important;
+    --border-strong: #000000 !important;
+    --border-sheet-outer: #000000 !important;
+    --border-sheet-inner: #444444 !important;
+    --border-grid: #000000 !important;
+    --accent-crimson: #000000 !important;
+    --accent-amber: #000000 !important;
+    --accent-cyan: #000000 !important;
+    --accent-emerald: #000000 !important;
+    --circle-stroke: #000000 !important;
+    --circle-fill: #000000 !important;
+    --shadow-sheet: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .dcc-sheet-card {
+    box-shadow: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
