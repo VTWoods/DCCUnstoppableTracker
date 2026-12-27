@@ -206,3 +206,52 @@ def test_duplicate_export_import_and_delete(client: TestClient) -> None:
     assert del_resp.status_code == 200
     assert del_resp.json() == {"deleted": True}
     assert client.get(f"/api/campaigns/{cid}").status_code == 404
+
+
+def test_player_names_persist_as_default_preferences(client: TestClient) -> None:
+    # Initially empty
+    prefs0 = client.get("/api/preferences").json()
+    assert prefs0 == {"last_player1_name": "", "last_player2_name": ""}
+
+    # Creating a campaign with player names remembers them
+    first = client.post(
+        "/api/campaigns",
+        json={
+            "party_name": "First Crawl",
+            "player_count": 2,
+            "player1_name": "Mike",
+            "player2_name": "Sarah",
+            "player1_crawler": "Carl",
+            "player2_crawler": "Princess Donut",
+        },
+    ).json()
+    assert first["players"][0]["player_name"] == "Mike"
+    assert first["players"][1]["player_name"] == "Sarah"
+
+    prefs1 = client.get("/api/preferences").json()
+    assert prefs1 == {"last_player1_name": "Mike", "last_player2_name": "Sarah"}
+
+    # Updating player name on the sheet updates remembered defaults
+    first["players"][1]["player_name"] = "Alex"
+    client.put(f"/api/campaigns/{first['id']}", json=first)
+    prefs2 = client.get("/api/preferences").json()
+    assert prefs2 == {"last_player1_name": "Mike", "last_player2_name": "Alex"}
+
+    # Next campaign without explicit player names defaults to last used names
+    second = client.post(
+        "/api/campaigns",
+        json={
+            "party_name": "Second Crawl",
+            "player_count": 2,
+            "player1_crawler": "Katia",
+            "player2_crawler": "Prepotente",
+        },
+    ).json()
+    assert second["players"][0]["player_name"] == "Mike"
+    assert second["players"][1]["player_name"] == "Alex"
+
+    # Clearing a name on a sheet does not erase remembered preference
+    second["players"][0]["player_name"] = ""
+    client.put(f"/api/campaigns/{second['id']}", json=second)
+    prefs3 = client.get("/api/preferences").json()
+    assert prefs3 == {"last_player1_name": "Mike", "last_player2_name": "Alex"}

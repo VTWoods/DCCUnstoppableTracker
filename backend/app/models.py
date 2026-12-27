@@ -32,3 +32,14 @@ class Campaign(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
     )
+
+
+class AppPreferences(Base):
+    __tablename__ = "app_preferences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    last_player1_name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    last_player2_name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, onupdate=_utcnow
+    )

@@ -14,17 +14,27 @@ import {
   type CampaignCreatePayload,
   type CampaignSummary,
 } from "../types/campaign";
+import { CrawlerSelect } from "./CrawlerSelect";
 import { DifficultySelect } from "./DifficultySelect";
 
 interface NewCampaignModalProps {
+  defaultPlayer1Name: string;
+  defaultPlayer2Name: string;
   onClose: () => void;
   onCreate: (payload: CampaignCreatePayload) => Promise<void>;
 }
 
-export function NewCampaignModal({ onClose, onCreate }: NewCampaignModalProps) {
+export function NewCampaignModal({
+  defaultPlayer1Name,
+  defaultPlayer2Name,
+  onClose,
+  onCreate,
+}: NewCampaignModalProps) {
   const [partyName, setPartyName] = useState("");
   const [difficulty, setDifficulty] = useState("Normal");
   const [playerCount, setPlayerCount] = useState<1 | 2>(2);
+  const [player1Name, setPlayer1Name] = useState(defaultPlayer1Name);
+  const [player2Name, setPlayer2Name] = useState(defaultPlayer2Name);
   const [player1Crawler, setPlayer1Crawler] = useState("Carl");
   const [player2Crawler, setPlayer2Crawler] = useState("Princess Donut");
   const [smartAssist, setSmartAssist] = useState(true);
@@ -38,6 +48,8 @@ export function NewCampaignModal({ onClose, onCreate }: NewCampaignModalProps) {
         party_name: partyName.trim() || "New Crawl Party",
         difficulty: difficulty.trim() || "Normal",
         player_count: playerCount,
+        player1_name: player1Name.trim(),
+        player2_name: playerCount === 2 ? player2Name.trim() : "",
         player1_crawler: player1Crawler.trim(),
         player2_crawler: playerCount === 2 ? player2Crawler.trim() : "",
         smart_assist: smartAssist,
@@ -174,49 +186,32 @@ export function NewCampaignModal({ onClose, onCreate }: NewCampaignModalProps) {
             </div>
           </div>
 
+          {/* Player 1 */}
           <div
-            className={`grid gap-3 ${
-              playerCount === 2 ? "grid-cols-2" : "grid-cols-1"
-            }`}
+            className="rounded border p-3"
+            style={{
+              borderColor: "var(--border-subtle)",
+              backgroundColor: "var(--bg-surface-alt)",
+            }}
           >
-            <div>
-              <label
-                htmlFor="new-p1-crawler"
-                className="mb-1 block text-xs font-bold uppercase"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                Player 1 Crawler
-              </label>
-              <input
-                id="new-p1-crawler"
-                type="text"
-                value={player1Crawler}
-                onChange={(e) => setPlayer1Crawler(e.target.value)}
-                placeholder="Carl"
-                className="w-full rounded border px-3 py-2 text-sm"
-                style={{
-                  borderColor: "var(--border-subtle)",
-                  backgroundColor: "var(--bg-input)",
-                  color: "var(--text-primary)",
-                }}
-              />
+            <div className="mb-2 text-[11px] font-extrabold tracking-wider uppercase">
+              Player 1
             </div>
-
-            {playerCount === 2 && (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div>
                 <label
-                  htmlFor="new-p2-crawler"
+                  htmlFor="new-p1-name"
                   className="mb-1 block text-xs font-bold uppercase"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  Player 2 Crawler
+                  Player Name
                 </label>
                 <input
-                  id="new-p2-crawler"
+                  id="new-p1-name"
                   type="text"
-                  value={player2Crawler}
-                  onChange={(e) => setPlayer2Crawler(e.target.value)}
-                  placeholder="Princess Donut"
+                  value={player1Name}
+                  onChange={(e) => setPlayer1Name(e.target.value)}
+                  placeholder="Player 1 name"
                   className="w-full rounded border px-3 py-2 text-sm"
                   style={{
                     borderColor: "var(--border-subtle)",
@@ -225,8 +220,77 @@ export function NewCampaignModal({ onClose, onCreate }: NewCampaignModalProps) {
                   }}
                 />
               </div>
-            )}
+              <div>
+                <label
+                  htmlFor="new-p1-crawler"
+                  className="mb-1 block text-xs font-bold uppercase"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  Crawler
+                </label>
+                <CrawlerSelect
+                  id="new-p1-crawler"
+                  value={player1Crawler}
+                  variant="modal"
+                  onChange={setPlayer1Crawler}
+                />
+              </div>
+            </div>
           </div>
+
+          {/* Player 2 */}
+          {playerCount === 2 && (
+            <div
+              className="rounded border p-3"
+              style={{
+                borderColor: "var(--border-subtle)",
+                backgroundColor: "var(--bg-surface-alt)",
+              }}
+            >
+              <div className="mb-2 text-[11px] font-extrabold tracking-wider uppercase">
+                Player 2
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="new-p2-name"
+                    className="mb-1 block text-xs font-bold uppercase"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
+                    Player Name
+                  </label>
+                  <input
+                    id="new-p2-name"
+                    type="text"
+                    value={player2Name}
+                    onChange={(e) => setPlayer2Name(e.target.value)}
+                    placeholder="Player 2 name"
+                    className="w-full rounded border px-3 py-2 text-sm"
+                    style={{
+                      borderColor: "var(--border-subtle)",
+                      backgroundColor: "var(--bg-input)",
+                      color: "var(--text-primary)",
+                    }}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="new-p2-crawler"
+                    className="mb-1 block text-xs font-bold uppercase"
+                    style={{ color: "var(--text-secondary)" }}
+                  >
+                    Crawler
+                  </label>
+                  <CrawlerSelect
+                    id="new-p2-crawler"
+                    value={player2Crawler}
+                    variant="modal"
+                    onChange={setPlayer2Crawler}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           <label
             className="flex cursor-pointer items-start gap-2.5 rounded border p-2.5 text-xs"
@@ -389,12 +453,23 @@ export function CampaignLibraryModal({
           ) : (
             campaigns.map((c) => {
               const isActive = c.id === activeCampaignId;
+              const formatSlot = (
+                name: string,
+                crawler: string,
+                fallback: string
+              ) => {
+                const n = name.trim();
+                const cr = crawler.trim();
+                if (n && cr) return `${n} (${cr})`;
+                return n || cr || fallback;
+              };
               const crawlers =
                 c.player_count === 1
-                  ? c.player1_crawler || "Solo Crawler"
-                  : [c.player1_crawler || "P1", c.player2_crawler || "P2"].join(
-                      " & "
-                    );
+                  ? formatSlot(c.player1_name, c.player1_crawler, "Solo Crawler")
+                  : [
+                      formatSlot(c.player1_name, c.player1_crawler, "P1"),
+                      formatSlot(c.player2_name, c.player2_crawler, "P2"),
+                    ].join(" & ");
 
               return (
                 <div

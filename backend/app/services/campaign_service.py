@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from sqlalchemy import desc
 from sqlalchemy.orm import Session
 
-from ..models import Campaign
+from ..models import AppPreferences, Campaign
 from ..schemas import (
     AchievementEntry,
     BenefitsSheet,
@@ -18,6 +18,8 @@ from ..schemas import (
     CampaignUpdate,
     FloorRecord,
     PlayerSheet,
+    PreferencesResponse,
+    PreferencesUpdate,
     default_benefits,
     default_floors,
     default_players,
@@ -121,6 +123,61 @@ def serialize_detail(row: Campaign) -> CampaignDetailResponse:
     )
 
 
+def get_or_create_preferences(db: Session) -> AppPreferences:
+    prefs = db.get(AppPreferences, 1)
+    if prefs is None:
+        prefs = AppPreferences(
+            id=1,
+            last_player1_name="",
+            last_player2_name="",
+            updated_at=datetime.now(timezone.utc),
+        )
+        db.add(prefs)
+        db.commit()
+        db.refresh(prefs)
+    return prefs
+
+
+def get_preferences(db: Session) -> PreferencesResponse:
+    prefs = get_or_create_preferences(db)
+    return PreferencesResponse(
+        last_player1_name=prefs.last_player1_name,
+        last_player2_name=prefs.last_player2_name,
+    )
+
+
+def update_preferences(db: Session, payload: PreferencesUpdate) -> PreferencesResponse:
+    prefs = get_or_create_preferences(db)
+    if payload.last_player1_name is not None:
+        prefs.last_player1_name = payload.last_player1_name.strip()
+    if payload.last_player2_name is not None:
+        prefs.last_player2_name = payload.last_player2_name.strip()
+    prefs.updated_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(prefs)
+    return PreferencesResponse(
+        last_player1_name=prefs.last_player1_name,
+        last_player2_name=prefs.last_player2_name,
+    )
+
+
+def _remember_player_names(db: Session, player1_name: str, player2_name: str) -> None:
+    p1 = player1_name.strip()
+    p2 = player2_name.strip()
+    if not p1 and not p2:
+        return
+    prefs = get_or_create_preferences(db)
+    changed = False
+    if p1 and prefs.last_player1_name != p1:
+        prefs.last_player1_name = p1
+        changed = True
+    if p2 and prefs.last_player2_name != p2:
+        prefs.last_player2_name = p2
+        changed = True
+    if changed:
+        prefs.updated_at = datetime.now(timezone.utc)
+
+
 def serialize_summary(row: Campaign) -> CampaignSummaryResponse:
     floors = _parse_floors(row.floors_json)
     players = _parse_players(row.players_json)
@@ -135,6 +192,8 @@ def serialize_summary(row: Campaign) -> CampaignSummaryResponse:
         difficulty=row.difficulty,
         player_count=player_count,
         xp=row.xp,
+        player1_name=players[0].player_name,
+        player2_name=players[1].player_name,
         player1_crawler=players[0].crawler,
         player2_crawler=players[1].crawler,
         summary=summary,
@@ -157,8 +216,21 @@ def get_campaign(db: Session, campaign_id: int) -> CampaignDetailResponse | None
 
 def create_campaign(db: Session, payload: CampaignCreate) -> CampaignDetailResponse:
     now = datetime.now(timezone.utc)
+    prefs = get_or_create_preferences(db)
+    resolved_p1_name = (
+        prefs.last_player1_name if payload.player1_name is None else payload.player1_name.strip()
+    )
+    resolved_p2_name = (
+        prefs.last_player2_name if payload.player2_name is None else payload.player2_name.strip()
+    )
+
     floors = default_floors()
-    players = default_players(payload.player1_crawler, payload.player2_crawler)
+    players = default_players(
+        player1_crawler=payload.player1_crawler,
+        player2_crawler=payload.player2_crawler,
+        player1_name=resolved_p1_name,
+        player2_name=resolved_p2_name if payload.player_count == 2 else "",
+    )
     benefits = default_benefits()
     achievements: list[AchievementEntry] = []
 
@@ -177,6 +249,7 @@ def create_campaign(db: Session, payload: CampaignCreate) -> CampaignDetailRespo
         updated_at=now,
     )
     db.add(row)
+    _remember_player_names(db, players[0].player_name, players[1].player_name)
     db.commit()
     db.refresh(row)
     return serialize_detail(row)
@@ -203,6 +276,7 @@ def update_campaign(
     row.achievements_json = _dump_list(payload.achievements)
     row.updated_at = datetime.now(timezone.utc)
 
+    _remember_player_names(db, payload.players[0].player_name, payload.players[1].player_name)
     db.commit()
     db.refresh(row)
     return serialize_detail(row)

@@ -28,6 +28,7 @@ export interface DeckCard {
 
 export interface PlayerSheet {
   slot: 1 | 2;
+  player_name: string;
   crawler: string;
   race: string;
   crawler_class: string;
@@ -89,12 +90,19 @@ export interface CampaignComputedSummary {
   total_benefits_purchased: number;
 }
 
+export interface AppPreferences {
+  last_player1_name: string;
+  last_player2_name: string;
+}
+
 export interface CampaignSummary {
   id: number;
   party_name: string;
   difficulty: string;
   player_count: 1 | 2;
   xp: number;
+  player1_name: string;
+  player2_name: string;
   player1_crawler: string;
   player2_crawler: string;
   summary: CampaignComputedSummary;
@@ -123,6 +131,8 @@ export interface CampaignCreatePayload {
   party_name: string;
   difficulty: string;
   player_count: 1 | 2;
+  player1_name?: string;
+  player2_name?: string;
   player1_crawler: string;
   player2_crawler: string;
   smart_assist: boolean;
@@ -166,6 +176,26 @@ export const DIFFICULTY_PRESETS = [
   "Hard",
   "Expert",
   "Unbeatable",
+] as const;
+
+export const CRAWLER_GROUPS = [
+  {
+    label: "Core Game",
+    crawlers: ["Carl", "Princess Donut"],
+  },
+  {
+    label: "Crawler Chaos Expansion",
+    crawlers: ["Katia", "Imani", "Prepotente", "Archie"],
+  },
+] as const;
+
+export const CRAWLER_PRESETS = [
+  "Carl",
+  "Princess Donut",
+  "Katia",
+  "Imani",
+  "Prepotente",
+  "Archie",
 ] as const;
 
 export function createClientId(prefix: string): string {

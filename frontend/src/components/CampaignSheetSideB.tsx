@@ -120,8 +120,9 @@ export function CampaignSheetSideB({
     existingAchievementTitles.has(achTitle.trim().toLowerCase());
 
   const playerLabel = (slot: 1 | 2) => {
-    const crawler = campaign.players[slot - 1]?.crawler.trim();
-    return crawler ? `P${slot} (${crawler})` : `Player ${slot}`;
+    const p = campaign.players[slot - 1];
+    const parts = [p?.player_name?.trim(), p?.crawler?.trim()].filter(Boolean);
+    return parts.length > 0 ? `P${slot} (${parts.join(" — ")})` : `Player ${slot}`;
   };
 
   const setCircleValue = (

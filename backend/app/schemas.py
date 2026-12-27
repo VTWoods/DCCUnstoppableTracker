@@ -38,6 +38,7 @@ class DeckCard(BaseModel):
 
 class PlayerSheet(BaseModel):
     slot: Literal[1, 2]
+    player_name: str = Field(default="", max_length=120)
     crawler: str = Field(default="", max_length=120)
     race: str = Field(default="", max_length=120)
     crawler_class: str = Field(default="", max_length=120)
@@ -126,10 +127,22 @@ class CampaignComputedSummary(BaseModel):
     total_benefits_purchased: int
 
 
+class PreferencesResponse(BaseModel):
+    last_player1_name: str = ""
+    last_player2_name: str = ""
+
+
+class PreferencesUpdate(BaseModel):
+    last_player1_name: str | None = Field(default=None, max_length=120)
+    last_player2_name: str | None = Field(default=None, max_length=120)
+
+
 class CampaignCreate(BaseModel):
     party_name: str = Field(default="New Crawl Party", min_length=1, max_length=200)
     difficulty: str = Field(default="Normal", max_length=100)
     player_count: Literal[1, 2] = 2
+    player1_name: str | None = Field(default=None, max_length=120)
+    player2_name: str | None = Field(default=None, max_length=120)
     player1_crawler: str = Field(default="", max_length=120)
     player2_crawler: str = Field(default="", max_length=120)
     smart_assist: bool = True
@@ -172,6 +185,8 @@ class CampaignSummaryResponse(BaseModel):
     difficulty: str
     player_count: Literal[1, 2]
     xp: int
+    player1_name: str = ""
+    player2_name: str = ""
     player1_crawler: str
     player2_crawler: str
     summary: CampaignComputedSummary
@@ -256,10 +271,25 @@ def default_deck(slot: Literal[1, 2]) -> list[DeckCard]:
     return rows
 
 
-def default_players(player1_crawler: str = "", player2_crawler: str = "") -> list[PlayerSheet]:
+def default_players(
+    player1_crawler: str = "",
+    player2_crawler: str = "",
+    player1_name: str = "",
+    player2_name: str = "",
+) -> list[PlayerSheet]:
     return [
-        PlayerSheet(slot=1, crawler=player1_crawler.strip(), deck=default_deck(1)),
-        PlayerSheet(slot=2, crawler=player2_crawler.strip(), deck=default_deck(2)),
+        PlayerSheet(
+            slot=1,
+            player_name=player1_name.strip(),
+            crawler=player1_crawler.strip(),
+            deck=default_deck(1),
+        ),
+        PlayerSheet(
+            slot=2,
+            player_name=player2_name.strip(),
+            crawler=player2_crawler.strip(),
+            deck=default_deck(2),
+        ),
     ]
 
 

@@ -1,4 +1,5 @@
 import type {
+  AppPreferences,
   CampaignCreatePayload,
   CampaignDetail,
   CampaignExportEnvelope,
@@ -29,6 +30,19 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   }
 
   return (await response.json()) as T;
+}
+
+export function getPreferences(): Promise<AppPreferences> {
+  return request<AppPreferences>("/api/preferences");
+}
+
+export function updatePreferences(
+  payload: Partial<AppPreferences>
+): Promise<AppPreferences> {
+  return request<AppPreferences>("/api/preferences", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function listCampaigns(): Promise<CampaignSummary[]> {

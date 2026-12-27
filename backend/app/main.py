@@ -17,6 +17,8 @@ from .schemas import (
     CampaignExportEnvelope,
     CampaignSummaryResponse,
     CampaignUpdate,
+    PreferencesResponse,
+    PreferencesUpdate,
 )
 from .services.campaign_service import (
     create_campaign,
@@ -24,9 +26,11 @@ from .services.campaign_service import (
     duplicate_campaign,
     export_campaign,
     get_campaign,
+    get_preferences,
     import_campaign,
     list_campaigns,
     update_campaign,
+    update_preferences,
 )
 
 logger = logging.getLogger("dcc-unstoppable-tracker")
@@ -57,6 +61,19 @@ app.add_middleware(
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "app": "dcc-unstoppable-tracker"}
+
+
+@app.get("/api/preferences", response_model=PreferencesResponse)
+def api_get_preferences(db: Session = Depends(get_db)) -> PreferencesResponse:
+    return get_preferences(db)
+
+
+@app.put("/api/preferences", response_model=PreferencesResponse)
+def api_update_preferences(
+    payload: PreferencesUpdate,
+    db: Session = Depends(get_db),
+) -> PreferencesResponse:
+    return update_preferences(db, payload)
 
 
 @app.get("/api/campaigns", response_model=list[CampaignSummaryResponse])

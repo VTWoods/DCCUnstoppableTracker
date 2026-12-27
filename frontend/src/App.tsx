@@ -24,6 +24,7 @@ import {
   duplicateCampaign,
   exportCampaign,
   getCampaign,
+  getPreferences,
   importCampaign,
   listCampaigns,
   updateCampaign,
@@ -39,6 +40,7 @@ import {
   FLOOR_ORDINALS,
   computeLocalSummary,
   toUpdatePayload,
+  type AppPreferences,
   type CampaignCreatePayload,
   type CampaignDetail,
   type CampaignExportEnvelope,
@@ -51,7 +53,30 @@ type SaveState = "idle" | "dirty" | "saving" | "saved" | "error";
 
 const THEME_STORAGE_KEY = "dcc_tracker_theme";
 const LAST_CAMPAIGN_KEY = "dcc_tracker_last_campaign_id";
+const LAST_PLAYERS_KEY = "dcc_tracker_last_player_names";
 const DRAFT_PREFIX = "dcc_tracker_unsaved_draft_";
+
+function loadCachedPreferences(): AppPreferences {
+  try {
+    const raw = localStorage.getItem(LAST_PLAYERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AppPreferences>;
+      return {
+        last_player1_name:
+          typeof parsed.last_player1_name === "string"
+            ? parsed.last_player1_name
+            : "",
+        last_player2_name:
+          typeof parsed.last_player2_name === "string"
+            ? parsed.last_player2_name
+            : "",
+      };
+    }
+  } catch {
+    // ignore storage failures
+  }
+  return { last_player1_name: "", last_player2_name: "" };
+}
 
 function loadInitialTheme(): ThemeMode {
   try {
@@ -82,6 +107,9 @@ export default function App() {
   const [sheetView, setSheetView] = useState<SheetView>(loadInitialView);
 
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
+  const [preferences, setPreferences] = useState<AppPreferences>(
+    loadCachedPreferences
+  );
   const [activeCampaign, setActiveCampaign] = useState<CampaignDetail | null>(
     null
   );
@@ -127,6 +155,27 @@ export default function App() {
     return items;
   }, []);
 
+  const rememberPlayerNames = useCallback(
+    (p1Name?: string, p2Name?: string) => {
+      const p1 = (p1Name ?? "").trim();
+      const p2 = (p2Name ?? "").trim();
+      if (!p1 && !p2) return;
+      setPreferences((prev) => {
+        const next: AppPreferences = {
+          last_player1_name: p1 || prev.last_player1_name,
+          last_player2_name: p2 || prev.last_player2_name,
+        };
+        try {
+          localStorage.setItem(LAST_PLAYERS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    []
+  );
+
   const persistCampaignNow = useCallback(
     async (snapshot: CampaignDetail) => {
       if (saveTimerRef.current !== null) {
@@ -145,6 +194,10 @@ export default function App() {
         } catch {
           // ignore
         }
+        rememberPlayerNames(
+          updated.players[0]?.player_name,
+          updated.players[1]?.player_name
+        );
         setCampaigns((prev) =>
           prev.map((c) =>
             c.id === updated.id
@@ -154,6 +207,8 @@ export default function App() {
                   difficulty: updated.difficulty,
                   player_count: updated.player_count,
                   xp: updated.xp,
+                  player1_name: updated.players[0]?.player_name ?? "",
+                  player2_name: updated.players[1]?.player_name ?? "",
                   player1_crawler: updated.players[0]?.crawler ?? "",
                   player2_crawler: updated.players[1]?.crawler ?? "",
                   summary: updated.summary,
@@ -172,7 +227,7 @@ export default function App() {
         );
       }
     },
-    []
+    [rememberPlayerNames]
   );
 
   const flushPendingSave = useCallback(async () => {
@@ -228,8 +283,19 @@ export default function App() {
     const init = async () => {
       setLoading(true);
       try {
-        const items = await refreshList();
+        const [items, serverPrefs] = await Promise.all([
+          refreshList(),
+          getPreferences().catch(() => null),
+        ]);
         if (cancelled) return;
+        if (serverPrefs) {
+          setPreferences(serverPrefs);
+          try {
+            localStorage.setItem(LAST_PLAYERS_KEY, JSON.stringify(serverPrefs));
+          } catch {
+            // ignore
+          }
+        }
         if (items.length === 0) {
           setActiveCampaign(null);
           activeIdRef.current = null;
@@ -313,6 +379,10 @@ export default function App() {
   const handleCreateCampaign = async (payload: CampaignCreatePayload) => {
     await flushPendingSave();
     const created = await createCampaign(payload);
+    rememberPlayerNames(
+      created.players[0]?.player_name,
+      created.players[1]?.player_name
+    );
     await refreshList();
     setActiveCampaign(created);
     activeIdRef.current = created.id;
@@ -1010,6 +1080,8 @@ export default function App() {
       {/* Modals */}
       {showNewModal && (
         <NewCampaignModal
+          defaultPlayer1Name={preferences.last_player1_name}
+          defaultPlayer2Name={preferences.last_player2_name}
           onClose={() => setShowNewModal(false)}
           onCreate={handleCreateCampaign}
         />

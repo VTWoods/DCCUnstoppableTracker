@@ -8,6 +8,7 @@ import {
   type DeckCard,
   type PlayerSheet,
 } from "../types/campaign";
+import { CrawlerSelect } from "./CrawlerSelect";
 import { DifficultySelect } from "./DifficultySelect";
 import { EliminateIcon } from "./GameIcons";
 import { SheetFrame } from "./SheetFrame";
@@ -340,35 +341,60 @@ export function CampaignSheetSideA({
               <span className="text-sm font-bold tracking-wide">
                 Player {player.slot}
               </span>
-              {player.crawler && (
-                <span className="no-print text-xs font-medium opacity-80">
-                  {player.crawler}
+              {(player.player_name || player.crawler) && (
+                <span className="no-print truncate pl-2 text-xs font-medium opacity-85">
+                  {[(player.player_name ?? "").trim(), (player.crawler ?? "").trim()]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               )}
             </div>
 
-            {/* Crawler */}
-            <div className="dcc-grid-border flex flex-col border-b">
-              <label
-                htmlFor={`p${player.slot}-crawler`}
-                className="px-2.5 pt-1 text-[11px] font-bold"
-                style={{ color: "var(--text-secondary)" }}
-              >
-                Crawler
-              </label>
-              <input
-                id={`p${player.slot}-crawler`}
-                type="text"
-                value={player.crawler}
-                placeholder={player.slot === 1 ? "e.g. Carl" : "e.g. Princess Donut"}
-                onChange={(e) =>
-                  updatePlayer(player.slot, (p) => ({
-                    ...p,
-                    crawler: e.target.value,
-                  }))
-                }
-                className="dcc-input px-2.5 pt-0.5 pb-1.5 text-sm font-semibold"
-              />
+            {/* Player Name & Crawler */}
+            <div className="dcc-grid-border grid grid-cols-1 border-b sm:grid-cols-2">
+              <div className="dcc-grid-border flex flex-col border-b sm:border-r sm:border-b-0">
+                <label
+                  htmlFor={`p${player.slot}-player-name`}
+                  className="px-2.5 pt-1 text-[11px] font-bold"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  Player Name
+                </label>
+                <input
+                  id={`p${player.slot}-player-name`}
+                  type="text"
+                  value={player.player_name ?? ""}
+                  placeholder={`Player ${player.slot} name`}
+                  onChange={(e) =>
+                    updatePlayer(player.slot, (p) => ({
+                      ...p,
+                      player_name: e.target.value,
+                    }))
+                  }
+                  className="dcc-input px-2.5 pt-0.5 pb-1.5 text-sm font-semibold"
+                />
+              </div>
+
+              <div className="flex flex-col">
+                <label
+                  htmlFor={`p${player.slot}-crawler`}
+                  className="px-2.5 pt-1 text-[11px] font-bold"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  Crawler
+                </label>
+                <CrawlerSelect
+                  id={`p${player.slot}-crawler`}
+                  value={player.crawler}
+                  variant="sheet"
+                  onChange={(nextCrawler) =>
+                    updatePlayer(player.slot, (p) => ({
+                      ...p,
+                      crawler: nextCrawler,
+                    }))
+                  }
+                />
+              </div>
             </div>
 
             {/* Race */}
