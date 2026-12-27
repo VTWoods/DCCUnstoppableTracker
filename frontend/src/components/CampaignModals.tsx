@@ -11,10 +11,10 @@ import {
   X,
 } from "lucide-react";
 import {
-  DIFFICULTY_PRESETS,
   type CampaignCreatePayload,
   type CampaignSummary,
 } from "../types/campaign";
+import { DifficultySelect } from "./DifficultySelect";
 
 interface NewCampaignModalProps {
   onClose: () => void;
@@ -116,24 +116,12 @@ export function NewCampaignModal({ onClose, onCreate }: NewCampaignModalProps) {
               >
                 Difficulty
               </label>
-              <input
+              <DifficultySelect
                 id="new-difficulty"
-                type="text"
-                list="new-campaign-difficulty-list"
                 value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                className="w-full rounded border px-3 py-2 text-sm font-medium outline-none"
-                style={{
-                  borderColor: "var(--border-subtle)",
-                  backgroundColor: "var(--bg-input)",
-                  color: "var(--text-primary)",
-                }}
+                variant="modal"
+                onChange={setDifficulty}
               />
-              <datalist id="new-campaign-difficulty-list">
-                {DIFFICULTY_PRESETS.map((p) => (
-                  <option key={p} value={p} />
-                ))}
-              </datalist>
             </div>
 
             <div>

@@ -1,6 +1,5 @@
 import { Check, Minus, Plus, Trash2 } from "lucide-react";
 import {
-  DIFFICULTY_PRESETS,
   FLOOR_ORDINALS,
   cardDisplayLabel,
   createClientId,
@@ -9,6 +8,7 @@ import {
   type DeckCard,
   type PlayerSheet,
 } from "../types/campaign";
+import { DifficultySelect } from "./DifficultySelect";
 import { EliminateIcon } from "./GameIcons";
 import { SheetFrame } from "./SheetFrame";
 
@@ -252,22 +252,14 @@ export function CampaignSheetSideA({
           >
             Difficulty
           </label>
-          <input
+          <DifficultySelect
             id="difficulty-input"
-            type="text"
-            list="dcc-difficulty-presets"
             value={campaign.difficulty}
-            placeholder="Normal"
-            onChange={(e) =>
-              onChange((prev) => ({ ...prev, difficulty: e.target.value }))
+            variant="sheet"
+            onChange={(nextDifficulty) =>
+              onChange((prev) => ({ ...prev, difficulty: nextDifficulty }))
             }
-            className="dcc-input px-2.5 pt-0.5 pb-2 text-base font-semibold"
           />
-          <datalist id="dcc-difficulty-presets">
-            {DIFFICULTY_PRESETS.map((preset) => (
-              <option key={preset} value={preset} />
-            ))}
-          </datalist>
         </div>
 
         <div className="flex flex-col sm:col-span-3">
